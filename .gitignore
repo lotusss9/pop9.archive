@@ -1,0 +1,6 @@
+feed/palace-feed.json
+feed/*.tmp
+*.xcodeproj/
+DerivedData/
+.DS_Store
+xcuserdata/

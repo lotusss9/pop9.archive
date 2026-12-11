@@ -65,7 +65,7 @@ struct BuildProvider: AppIntentTimelineProvider {
         FeedStore.current().byUrgency.map { build in
             let intent = SelectBuildIntent()
             intent.build = BuildEntity(build)
-            return AppIntentRecommendation(intent: intent, description: "\(build.name)")
+            return AppIntentRecommendation(intent: intent, description: build.name)
         }
     }
 

@@ -70,15 +70,16 @@ Without `--file` the CLI reads and writes `feed/palace-feed.json`
 Gist (`gh gist ...` in `watch/PalaceWatch/README.md`) was **not** run here:
 it posts outside the repo, so only do it when Lotus asks.
 
-## Watch app (Mac only, not verified)
+## Watch app (Mac only)
 
 `watch/PalaceWatch/` is SwiftUI + WidgetKit + App Intents with an XcodeGen
-spec (`project.yml`). It has never been compiled: the code was written
-without a Mac, and this container could not get a Swift toolchain (see
-Gotchas). Building it means `xcodegen` + Xcode on macOS, per
-`watch/PalaceWatch/README.md`. The only part that could compile on Linux is
-`watch/PalaceWatch/Shared/PalaceFeed.swift` (Foundation-only feed model);
-the rest imports SwiftUI/WidgetKit, which do not exist on Linux.
+spec (`project.yml`). On 2026-12-11 Lotus built it on their Mac with
+`xcodegen` + Xcode (zero errors, zero warnings) and ran it in the watchOS
+simulator; steps are in `watch/PalaceWatch/README.md`. It cannot be built
+or run in this Linux container: SwiftUI/WidgetKit don't exist on Linux, and
+no Swift toolchain is reachable here (see Troubleshooting). Only
+`watch/PalaceWatch/Shared/PalaceFeed.swift` (Foundation-only feed model)
+could compile on Linux, given a toolchain.
 
 ## Gotchas
 

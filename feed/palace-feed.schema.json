@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Palace Watch feed",
+  "type": "object",
+  "required": ["version", "generatedAt", "builds"],
+  "properties": {
+    "version": { "const": 1 },
+    "sample": { "type": "boolean" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "focus": { "type": "string", "maxLength": 60 },
+    "builds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "status", "nextMove", "updatedAt"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "name": { "type": "string", "maxLength": 18 },
+          "component": { "type": "string" },
+          "lane": { "enum": ["creative", "business", "planning", "maintenance", "learning", "urgent"] },
+          "symbol": { "type": "string", "description": "SF Symbol name" },
+          "status": { "enum": ["active", "blocked", "waiting", "paused", "done"] },
+          "progress": { "type": "number", "minimum": 0, "maximum": 1 },
+          "nextMove": { "type": "string", "maxLength": 60 },
+          "due": { "type": "string", "format": "date-time" },
+          "openLoops": { "type": "integer", "minimum": 0 },
+          "reminders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "text", "at"],
+              "properties": {
+                "id": { "type": "string" },
+                "text": { "type": "string" },
+                "at": { "type": "string", "format": "date-time" }
+              }
+            }
+          },
+          "reflection": { "type": "string" },
+          "link": { "type": "string", "format": "uri" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}

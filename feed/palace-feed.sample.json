@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "sample": true,
+  "generatedAt": "2026-12-10T15:00:00Z",
+  "focus": "Close studio gaps, ship the Launch Quest",
+  "builds": [
+    {
+      "id": "launch",
+      "name": "Launch Quest",
+      "component": "Launch & digital presence",
+      "lane": "business",
+      "symbol": "key.fill",
+      "status": "active",
+      "progress": 0.35,
+      "nextMove": "Pick the next Launch Quest milestone",
+      "due": "2026-12-19T17:00:00Z",
+      "openLoops": 4,
+      "reminders": [
+        { "id": "launch-review", "text": "Review Launch Quest roadmap", "at": "2026-12-12T15:00:00Z" }
+      ],
+      "reflection": "What does launch day feel like from the outside?",
+      "link": "https://claude.ai/artifact/JuMHPkpZB1EUkQ8FyARNYR",
+      "updatedAt": "2026-12-09T20:00:00Z"
+    },
+    {
+      "id": "atelier",
+      "name": "Atelier",
+      "component": "Studio, craft & jewelry",
+      "lane": "planning",
+      "symbol": "diamond.fill",
+      "status": "blocked",
+      "progress": 0.5,
+      "nextMove": "Resolve gap 1: polishing / finishing station",
+      "openLoops": 7,
+      "reminders": [
+        { "id": "atelier-measure", "text": "Measure window and door positions", "at": "2026-12-13T16:00:00Z" },
+        { "id": "lisbon-2027", "text": "Lisbon setting intensive starts", "at": "2027-04-08T09:00:00Z" }
+      ],
+      "reflection": "Stations don't move, work does.",
+      "link": "https://claude.ai/artifact/DSnEFymAXB7XpveT79F95p",
+      "updatedAt": "2026-12-07T18:00:00Z"
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "component": "Codex, canon & worldbuilding",
+      "lane": "creative",
+      "symbol": "book.closed.fill",
+      "status": "active",
+      "progress": 0.6,
+      "nextMove": "Decide on the naming ladder proposal",
+      "openLoops": 3,
+      "reminders": [],
+      "link": "https://claude.ai/artifact/FAuYc3iHzmLyLSqNV757Qk",
+      "updatedAt": "2026-12-07T12:00:00Z"
+    },
+    {
+      "id": "sound",
+      "name": "Sound",
+      "component": "Sound & music tools",
+      "lane": "creative",
+      "symbol": "waveform",
+      "status": "waiting",
+      "progress": 0.25,
+      "nextMove": "Choose Psycho Spec or Tastemaker as first plugin",
+      "openLoops": 2,
+      "link": "https://claude.ai/artifact/MoLPSVBe6wnMFKCJnZEqW9",
+      "updatedAt": "2026-12-07T10:00:00Z"
+    },
+    {
+      "id": "qq",
+      "name": "Quantum Quest",
+      "component": "Learning & concept library",
+      "lane": "learning",
+      "symbol": "sparkles",
+      "status": "active",
+      "progress": 0.4,
+      "nextMove": "Add this week's concepts to the QQ library",
+      "openLoops": 1,
+      "link": "https://claude.ai/artifact/AW3ahiW5f4qPoWXZTwjzXS",
+      "updatedAt": "2026-12-09T09:00:00Z"
+    },
+    {
+      "id": "brand",
+      "name": "Design System",
+      "component": "Brand identity & design systems",
+      "lane": "maintenance",
+      "symbol": "paintpalette.fill",
+      "status": "paused",
+      "progress": 0.7,
+      "nextMove": "Merge the three untitled design-system drafts",
+      "openLoops": 3,
+      "link": "https://claude.ai/artifact/6VwjcsjUe4b8K3HtahXVXT",
+      "updatedAt": "2026-11-21T12:00:00Z"
+    }
+  ]
+}

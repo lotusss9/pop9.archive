@@ -1,0 +1,61 @@
+# Generate the Xcode project on a Mac:  brew install xcodegen && xcodegen
+name: PalaceWatch
+options:
+  bundleIdPrefix: art.pop9
+  deploymentTarget:
+    watchOS: "10.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""   # set your Apple team ID here, or pick it in Signing & Capabilities
+    GENERATE_INFOPLIST_FILE: YES
+    ENABLE_PREVIEWS: YES
+targets:
+  Palace:
+    type: application
+    platform: watchOS
+    sources:
+      - path: Shared
+      - path: App
+      - path: Resources
+      - path: ../../feed/palace-feed.sample.json
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: art.pop9.palacewatch
+        INFOPLIST_FILE: Config/Palace-Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Palace
+        INFOPLIST_KEY_WKApplication: YES
+        INFOPLIST_KEY_WKWatchOnly: YES
+        CODE_SIGN_ENTITLEMENTS: Config/Palace.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    dependencies:
+      - target: PalaceWidgets
+  PalaceWidgets:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: Shared
+      - path: Widgets
+      - path: ../../feed/palace-feed.sample.json
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: art.pop9.palacewatch.widgets
+        INFOPLIST_FILE: Config/PalaceWidgets-Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Palace Widgets
+        CODE_SIGN_ENTITLEMENTS: Config/PalaceWidgets.entitlements
+        SKIP_INSTALL: YES
+schemes:
+  Palace:
+    build:
+      targets:
+        Palace: all
+        PalaceWidgets: all
+    run:
+      config: Debug

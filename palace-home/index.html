@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palace Home</title>
+<meta name="claude:search" content="A personal landing dashboard for a studio practice: a large quick-capture box for ideas and inspiration with voice input, tagged by which part of the process it touches, a launcher of the most used tools, today's next move and countdowns, a stream of captured sparks grouped by theme, and copyable commands. Dark obsidian look with serif titles. Also called a home page, start page or command center.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f0e8,#0b0c0e);--bg2:light-dark(#ebe6da,#121417);--card:light-dark(#fbf9f4,#15171b);
+--ink:light-dark(#17161a,#ece8df);--mute:light-dark(#5d5a55,#a29d93);--line:light-dark(#d8d2c4,#272a30);
+--nacre:light-dark(#8b4fa8,#e3c8ff);--ok:light-dark(#1f7a55,#7dffc8);
+--serif:"EB Garamond",Georgia,serif;--mono:"Martian Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(900px 520px at 6% -8%,color-mix(in srgb,#ff7ac6 11%,transparent),transparent 70%),radial-gradient(820px 480px at 100% 0,color-mix(in srgb,#7dffc8 10%,transparent),transparent 70%),radial-gradient(980px 620px at 52% 112%,color-mix(in srgb,#c9a7ff 11%,transparent),transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 var(--serif);overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.7;background-image:radial-gradient(1px 1px at 18% 32%,rgba(236,232,223,.35),transparent),radial-gradient(1px 1px at 71% 58%,rgba(201,167,255,.4),transparent),radial-gradient(1.5px 1.5px at 86% 14%,rgba(125,255,200,.35),transparent),radial-gradient(1px 1px at 42% 86%,rgba(255,122,198,.35),transparent),radial-gradient(1px 1px at 9% 74%,rgba(250,186,88,.3),transparent)}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--nacre);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 18px 60px;position:relative;z-index:1}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;padding:6px 0 18px}
+header h1{font-weight:400;font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0}
+header p{margin:0;color:var(--mute);font-size:17px}
+.m{font-family:var(--mono);font-size:13px;letter-spacing:0}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+h2{font-weight:500;font-size:24px;line-height:1.15;margin:0 0 10px}
+h3{font-weight:500;font-size:19px;margin:0}
+.note{color:var(--mute);font-size:15px;margin:0}
+
+/* capture */
+#cap{grid-column:span 7;position:relative;padding:22px;border:1px solid transparent;
+background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,#ff7ac6,#c9a7ff 45%,#7dffc8) border-box;overflow:hidden}
+#cap.saved{animation:glow 1.1s ease-out}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(201,167,255,.0)}30%{box-shadow:0 0 0 6px rgba(201,167,255,.35),0 0 40px rgba(125,255,200,.35)}100%{box-shadow:0 0 0 0 rgba(201,167,255,0)}}
+#sky{position:absolute;inset:0;pointer-events:none;opacity:.55}
+#cap>*:not(#sky){position:relative}
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{border-color:var(--c,var(--nacre));background:color-mix(in srgb,var(--c,var(--nacre)) 16%,transparent)}
+.chip .g{color:var(--cc,var(--nacre));font-family:var(--mono);font-size:13px}
+.chip.hint{box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 55%,transparent);animation:hint 1.6s ease-in-out infinite}
+@keyframes hint{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent)}}
+textarea,input[type=text],input[type=search]{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:18px}
+#spark{min-height:110px;resize:vertical;font-size:21px;line-height:1.4}
+#consider{font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label.lab{display:block;font-size:15px;color:var(--mute);margin:12px 0 6px}
+.lens{display:flex;flex-wrap:wrap;gap:6px}
+.btn{border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:10px 16px;min-height:44px;font-size:16px}
+.btn.go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
+.btn.go:disabled{opacity:.45;cursor:default}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+#mic[aria-pressed=true]{border-color:#ff7ac6;box-shadow:0 0 0 3px rgba(255,122,198,.25)}
+.capfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+#capmsg{min-height:1.4em}
+
+/* now column */
+#now{grid-column:span 5;display:grid;gap:16px;align-content:start}
+.next{border-left:0;background:radial-gradient(120% 140% at 0 0,color-mix(in srgb,#ff7ac6 14%,transparent),transparent 60%),var(--card)}
+.pulse{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff7ac6;margin-right:8px;animation:beat 1.6s ease-in-out infinite;vertical-align:middle}
+@keyframes beat{50%{transform:scale(1.5);opacity:.5}}
+.count{display:flex;align-items:baseline;gap:10px}
+.count b{font-size:52px;font-weight:400;line-height:1;background:linear-gradient(120deg,#ff7ac6,#c9a7ff 50%,#7dffc8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brandrow{display:flex;align-items:center;gap:14px}
+.sigil{width:52px;height:auto;flex:none;color:var(--nacre);animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.45}}
+.open li{margin:4px 0}
+.open{margin:8px 0 0;padding-left:18px}
+.tagopen{font-family:var(--mono);font-size:12px;color:#c98a1c;border:1px solid currentColor;border-radius:6px;padding:1px 6px;margin-left:6px}
+
+/* launcher */
+#go{grid-column:1/-1}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+[style*="--c"]{--cc:light-dark(color-mix(in srgb,var(--c) 60%,#000),var(--c))}
+.tile{display:flex;flex-direction:column;gap:6px;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:14px;min-height:96px;background:var(--bg2);position:relative;transition:transform .15s,border-color .15s}
+.tile:hover{transform:translateY(-2px);border-color:var(--c);box-shadow:0 10px 28px -14px var(--c)}
+.tile .g{font-family:var(--mono);color:var(--cc);font-size:18px}
+.tile b{font-weight:500;font-size:17px;line-height:1.2}
+.tile small{color:var(--mute);font-size:13px;line-height:1.3}
+.tile .uses{position:absolute;top:10px;right:12px;font-family:var(--mono);font-size:12px;color:var(--mute)}
+details.more{margin-top:10px}
+details.more summary{cursor:pointer;color:var(--mute);min-height:44px;display:flex;align-items:center}
+
+/* stream */
+#stream{grid-column:span 8}
+#pat{grid-column:span 4}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tools input{flex:1 1 200px;font-size:16px}
+.thread{margin:14px 0 6px;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute)}
+.thread .g{color:var(--cc);font-family:var(--mono)}
+.spk{border:1px solid var(--line);border-left:3px solid var(--c);border-radius:12px;padding:12px 14px;margin:8px 0;background:var(--bg2)}
+.spk.fresh{animation:land 1.4s ease-out}
+@keyframes land{0%{transform:translateY(-6px);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 40%,transparent)}100%{transform:none;box-shadow:none}}
+.spk p{margin:0;font-size:18px;line-height:1.4}
+.spk .why{color:var(--mute);font-size:16px;margin-top:4px;font-style:italic}
+.spk .meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
+.spk .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.read{margin-top:10px;border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--c) 9%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.read p{font-size:16px;margin:4px 0}
+.read.wait{color:var(--mute);font-size:15px}
+.read.wait::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:8px;animation:beat 1s infinite}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--mute)}
+.bars{display:grid;gap:8px;margin:8px 0 14px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:15px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--c);min-width:3px}
+.bar span:last-child{font-family:var(--mono);font-size:13px;text-align:right}
+#weekly .read{--c:#c9a7ff}
+
+/* witness */
+#witness{grid-column:1/-1;background:radial-gradient(120% 150% at 100% 0,color-mix(in srgb,#c9a7ff 13%,transparent),transparent 60%),var(--card)}
+.wprime{margin:10px 0 0;padding:10px 14px;border-left:2px solid var(--nacre);font-size:18px;line-height:1.4;color:var(--ink)}
+.wlabel{font-family:var(--mono);font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--mute);margin-right:8px}
+.wspark{margin:14px 0 0;font-size:24px;line-height:1.3;font-style:italic}
+.wspark .row{margin-top:10px;font-style:normal}
+#wchat{margin:14px 0 0;max-height:320px;overflow:auto}
+.wmsg{margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--bg2);font-size:17px;line-height:1.45}
+.wmsg.you{border-left:3px solid #ff7ac6}
+.wmsg.witness{border-left:3px solid #7dffc8}
+.wmsg b{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.4px;text-transform:uppercase;margin-right:8px;color:var(--mute)}
+.wsay{margin-top:12px;align-items:flex-end}
+.wsay textarea{flex:1 1 280px;resize:vertical;font-size:17px;min-height:48px}
+/* commands */
+#cmd{grid-column:1/-1}
+.cmds{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.cmdc{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg2)}
+.cmdc code{font-family:var(--mono);font-size:13px;color:var(--ink)}
+.cmdc small{display:block;color:var(--mute);font-size:14px}
+footer{margin-top:26px;color:var(--mute);font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:900px){#cap,#now,#stream,#pat{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brandrow"><svg class="sigil" viewBox="0 0 54 34" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 17Q27 -12 53 17Q27 46 1 17Z"/><circle cx="27" cy="17" r="13"/><path d="M26 6L34 17L26 28L19 17Z"/><circle cx="27" cy="17" r="2" fill="currentColor"/></svg><div><h1>Palace Home</h1><p id="hello">Catch it first. Sort it later.</p></div></div>
+  <p class="m" id="today"></p>
+</header>
+
+<div class="grid">
+  <section class="card" id="cap" aria-labelledby="h-cap">
+    <svg id="sky" aria-hidden="true"></svg>
+    <h2 id="h-cap">What sparked something?</h2>
+    <div class="kinds" id="kinds" role="group" aria-label="Kind of capture"></div>
+    <textarea id="spark" aria-label="The idea or inspiration" placeholder="A texture on the walk home, a setting angle, a lyric shape…"></textarea>
+    <label class="lab" for="consider">It makes me reconsider… <span class="note">(optional)</span></label>
+    <input type="text" id="consider" placeholder="how I polish before setting, the bench height, the album sequence…">
+    <label class="lab" id="lenslab">Which part of the process <span class="note" id="lensguess"></span></label>
+    <div class="lens" id="lens" role="group" aria-labelledby="lenslab"></div>
+    <div class="capfoot">
+      <div class="row">
+        <button class="btn" id="mic" type="button" hidden aria-pressed="false" title="Speak your idea">● Speak</button>
+        <input type="text" id="src" placeholder="Link or where you saw it (optional)" aria-label="Source" style="font-size:15px;max-width:280px">
+      </div>
+      <div class="row"><span class="note" id="capmsg" aria-live="polite"></span><button class="btn go" id="save" type="button" disabled>Catch it <span class="m" style="opacity:.7">⌘↵</span></button></div>
+    </div>
+  </section>
+
+  <div id="now">
+    <section class="card next" aria-labelledby="h-next">
+      <div class="note"><span class="pulse" aria-hidden="true"></span>Next move</div>
+      <h2 id="h-next" style="margin-top:6px">P01 · snapshot the live worlds</h2>
+      <p class="note">The Lobby pages are saved. Lightfield, Palace Key, QQ, Flow Planner and the Shopping List wait on your go before 9S copies them.</p>
+      <div class="row" style="margin-top:10px"><a class="btn sm" href="https://claude.ai/artifact/DbCrKwYi7PudKPJ2zGrh9H">Open in the timeline ↗</a></div>
+    </section>
+    <section class="card" aria-labelledby="h-lis">
+      <div class="count"><b id="lisdays">–</b><span><span id="h-lis" style="font-size:19px">days to Lisbon II</span><br><span class="note">8 Apr to 28 May 2027 · the bench has to be ready first</span></span></div>
+    </section>
+    <section class="card" aria-labelledby="h-open">
+      <h3 id="h-open">Waiting on you</h3>
+      <ul class="open" id="open"></ul>
+    </section>
+  </div>
+
+  <section class="card" id="go" aria-labelledby="h-go">
+    <div class="row" style="justify-content:space-between"><h2 id="h-go">Go to</h2><span class="note">Most used rise to the front</span></div>
+    <div class="tiles" id="tiles"></div>
+    <details class="more"><summary>More rooms and tools</summary><div class="tiles" id="tiles2" style="margin-top:8px"></div></details>
+  </section>
+
+  <section class="card" id="stream" aria-labelledby="h-st">
+    <div class="row" style="justify-content:space-between"><h2 id="h-st">Sparks</h2><span class="note" id="stcount"></span></div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search sparks" aria-label="Search sparks">
+      <select id="flt" class="btn" aria-label="Filter by part of the process"></select>
+    </div>
+    <div id="list" aria-live="polite"></div>
+  </section>
+
+  <aside class="card" id="pat" aria-labelledby="h-pat">
+    <h2 id="h-pat">Where your attention goes</h2>
+    <p class="note">Sparks from the last 7 days, by part of the process.</p>
+    <div class="bars" id="bars"></div>
+    <div id="weekly">
+      <button class="btn" id="wk" type="button" hidden>✦ Ask 9S to read the week</button>
+      <div id="wkout"></div>
+    </div>
+    <p class="note" id="store" style="margin-top:12px"></p>
+  </aside>
+
+  <section class="card" id="witness" aria-labelledby="h-wit">
+    <div class="row" style="justify-content:space-between"><h2 id="h-wit">Witness</h2><span class="note">Reads for <span id="wlens"></span></span></div>
+    <p class="wprime"><span class="wlabel">Before you begin</span><span id="wprime"></span></p>
+    <div class="wspark"><span id="wspark"></span>
+      <div class="row"><button class="btn sm" id="wnext" type="button">Another spark</button><button class="btn sm" id="wuse" type="button">Reconsider with this</button></div>
+    </div>
+    <div id="wchat" aria-live="polite"></div>
+    <div class="row wsay"><textarea id="wsay" rows="2" placeholder="What are you working through? Witness asks one question back." aria-label="Talk to Witness"></textarea><button class="btn go" id="wsend" type="button">Ask Witness <span class="m" style="opacity:.7">⌘↵</span></button></div>
+  </section>
+
+  <section class="card" id="cmd" aria-labelledby="h-cmd">
+    <div class="row" style="justify-content:space-between"><h2 id="h-cmd">Say it to 9S</h2><span class="note">Copy, then paste into a Claude chat</span></div>
+    <div class="cmds" id="cmds"></div>
+  </section>
+</div>
+<footer>Next move, countdown and open items are from the Palace OS timeline and Missions calendar as of 22 Dec 2026.</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const A="https://claude.ai/artifact/";
+
+const KINDS=[["idea","Idea","✦"],["insp","Inspiration","❋"],["tweak","Process tweak","↻"],["q","Question","?"]];
+const LENS=[
+ ["craft","Craft at the bench","◆","#f07f57","setting graver bezel prong pave stone gem facet cut lapidary polish wax cast casting resin metal gold silver platinum ring jewel jewelry claw scope bench solder finish"],
+ ["studio","Studio space","▣","#8bb2d7","shed studio layout table station air vent ventilation power light window shelf storage tray reset desk chair floor climate compressor"],
+ ["sound","Sound & album","∿","#faba58","sound album track song lyric beat synth vst plugin mix music melody drum record audio sample voice"],
+ ["world","World & codex","❖","#f39fc5","codex seal glyph myth world story character script canon lore symbol palace dot ring tower corridor"],
+ ["brand","Brand & launch","◇","#c9a05a","brand launch key site logo post audience price shop sell drop campaign identity mark collection"],
+ ["learn","Learning","△","#9fc755","learn lisbon course class practice skill technique study lesson grs training teacher concept"],
+ ["system","9S & Palace OS","◎","#7dffc8","system 9s palace os timeline dashboard app watch widget flow automation agent claude workflow habit routine log"],
+ ["life","Life & travel","○","#b9b3a8","trip travel flight body rest sleep walk health home friend family money time energy"]];
+const LK=Object.fromEntries(LENS.map(l=>[l[0],{k:l[0],name:l[1],g:l[2],c:l[3],words:new Set(l[4].split(" "))}]));
+
+/* Witness: prime cues, provocations and the dialogue thread (memory only, cleared on reload) */
+const PRIME={object:"Hold one stone or glass still. Breathe out once before you look.",voice:"Put one hand where you can see it. Three slow breaths, no performance.",space:"Sit where you are. Let your eyes rest on the far edge of the room.",culture:"Picture one person arriving. Imagine their first second inside.",founder:"Name the day you actually have. Leave the promise on the desk."};
+const PRIME_FOR={craft:"object",learn:"object",studio:"space",system:"space",sound:"voice",life:"voice",world:"culture",brand:"founder"};
+const WSPARKS=["The part you keep trying to fix may be the part that carries the feeling.","Change one thing about where you stand, and let the rest report back.","What would a stranger notice first? Let them be right for a moment.","Make the smallest version that still surprises you.","Find the gesture that does not need an explanation.","Which limit is quietly doing the designing?","Stop before the idea turns into a promise.","Let one object be the witness. You only hold the frame."];
+let wIdx=0;const WCHAT=[];
+const WCTX="You are Witness, the quiet advisor voice inside Lotus's Palace Home. Calm, specific, short sentences, no lectures, no hype. Lotus works in handmade jewellery (stone setting under scope), a shed studio, an album, a world/codex, PalaceKey and a Lisbon course (8 Apr to 28 May 2027). Never invent dates or facts; say OPEN when unknown.";
+
+const TOOLS=[
+ ["Bvose4Synpv6nSpwVfGvbX","Grand Lobby","◎","#7dffc8","All rooms, Field, Play"],
+ ["JuMHPkpZB1EUkQ8FyARNYR","Palace Key Launch Quest","◇","#c9a05a","Launch keys and progress"],
+ ["UL3LMucFkisJ3haRRiSemU","Lightfield Quant","✧","#c9a7ff","Timelines sim, defibrillator"],
+ ["G5HkUGiwTA9zqsbV9SrhAG","Studio Shopping List","▣","#f07f57","What to buy for the shed"],
+ ["ThdxK4CACPUzaY726b5rux","Missions calendar","○","#b9b3a8","Lisbon, studio, album, trips"],
+ ["DbCrKwYi7PudKPJ2zGrh9H","9S timeline","◎","#7dffc8","P01 to P24, next move"],
+ ["KyDqsJ8qwZLYgvzYa1HeSc","QQ Studio Build","△","#9fc755","Studio build quest"],
+ ["DSnEFymAXB7XpveT79F95p","Studio Flow Planner","⌖","#8bb2d7","Layout and ready states"]];
+const MORE=[
+ ["3ZLtipkshTHYQJo9ALrt4b","9S dashboard","◎","#7dffc8","Combined infrastructure"],
+ ["HkPEwoVjCKMyZXN7TENfP8","Palace Watch prototype","▢","#e6ebe4","iPhone, Watch, widgets"],
+ ["9zSL23n26473HANHz2aBdd","Lightfield Library · Atlas","✧","#c9a7ff","Components"],
+ ["8oqLgumLtHG7kKe93X1ytJ","Stone Setting Bench 77 cm","▣","#f07f57","Bench plan"],
+ ["JotMEZDm4JeLFJn5sVtoez","Shed Studio 3D","▣","#f07f57","3D shed"],
+ ["L9jMc5zN1TspEeEpCHBvMw","Semiotic Codex","❖","#f39fc5","Canon and glyphs"],
+ ["AW3ahiW5f4qPoWXZTwjzXS","Concept Library QQ","△","#9fc755","Concepts"],
+ ["KNVV9BiwgtLPe76UCrpYsq","Sound Gen Sandbox","∿","#faba58","Sound sketches"],
+ ["JmV7EZEBi9iTQh951YEWPn","Stone Setting Guide","◆","#f07f57","GRS notes"],
+ ["CtXXDJ9JngdNmGEnLQMhd6","9S.Cor Interactive Atlas","⌖","#8bb2d7","Orbit nav, composer"]];
+const OPEN=[["Go for P01 on the live worlds",""],["Album release date","OPEN"],["Upcoming trips","OPEN"],["Wing placements (brand → CODEX, sound/3D → Studio)","proposed"],["Does God's Garments belong in the Palace?","OPEN"]];
+const CMDS=[
+ ["9S read my sparks","9S reads this page's sparks and files them"],
+ ["/resume","Pick up where the last session stopped"],
+ ["weekly log","Wrap the week into the Palace log"],
+ ["palace eye: read this reference","Archive and read a reference image"],
+ ["/reset5","Five-minute studio reset card"],
+ ["9S /ump ","Turn an idea into an ultra-metaprompt"]];
+
+/* ---------- state ---------- */
+const LS="palace.home.v1",USE="palace.home.uses";
+let S={sparks:[],kind:"idea",lens:null,auto:null,read:{},fresh:null};
+let uses={};try{uses=JSON.parse(localStorage.getItem(USE)||"{}")}catch(e){}
+let DB=null,COL=null,SAMPLE=null,DICT=null;
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S.sparks))}catch(e){}};
+try{S.sparks=JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){}
+
+/* ---------- header ---------- */
+const now=new Date();
+$("today").textContent=now.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const lis=new Date(2027,3,8),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+$("lisdays").textContent=Math.max(0,Math.round((lis-mid)/864e5));
+const hr=now.getHours();$("hello").textContent=(hr<12?"Morning":hr<18?"Afternoon":"Evening")+". Catch it first, sort it later.";
+$("open").innerHTML=OPEN.map(([t,s])=>`<li>${esc(t)}${s?`<span class="tagopen">${esc(s)}</span>`:""}</li>`).join("");
+
+/* ---------- capture ---------- */
+const chips=(arr,sel,attr)=>arr.map(x=>`<button type="button" class="chip" data-${attr}="${x[0]}" aria-pressed="${sel===x[0]}" ${x[3]?`style="--c:${x[3]}"`:""}><span class="g">${x[2]}</span>${esc(x[1])}</button>`).join("");
+function drawChips(){
+  $("kinds").innerHTML=chips(KINDS,S.kind,"kind");
+  $("lens").innerHTML=chips(LENS,S.lens,"lens");
+  if(!S.lens&&S.auto){const b=document.querySelector(`[data-lens="${S.auto}"]`);b&&b.classList.add("hint");$("lensguess").textContent="· sounds like "+LK[S.auto].name+", tap to confirm";}
+  else $("lensguess").textContent="";
+  drawWitness();
+}
+function drawWitness(){
+  const lens=S.lens||S.auto||"system";
+  $("wlens").textContent=LK[lens].name;
+  $("wprime").textContent=PRIME[PRIME_FOR[lens]]||PRIME.space;
+  $("wspark").textContent=WSPARKS[wIdx%WSPARKS.length];
+  $("wchat").innerHTML=WCHAT.length?WCHAT.map(m=>`<p class="wmsg ${m.who}"><b>${m.who==="you"?"You":"Witness"}</b>${esc(m.text)}</p>`).join(""):`<p class="note">Say what you are working through. Each message goes to 9S only when you send it, and this talk clears when you reload.</p>`;
+}
+async function talk(){
+  const inp=$("wsay"),text=inp.value.trim();if(!text)return;
+  WCHAT.push({who:"you",text});inp.value="";drawWitness();
+  if(!SAMPLE){WCHAT.push({who:"witness",text:"Witness answers when this page is open in Claude. Your note stays here until you reload."});drawWitness();return}
+  $("wsend").disabled=true;
+  try{const hist=WCHAT.slice(-8).map(m=>`${m.who==="you"?"Lotus":"Witness"}: ${m.text}`).join("\n");
+    const r=await SAMPLE.json(`${WCTX}\n\nConversation so far:\n${hist}\n\nReply as Witness in one short paragraph, then one question back. Return JSON only: {"reply":"...","question":"..."}`,{modelTier:"fast"});
+    WCHAT.push({who:"witness",text:[r?.reply,r?.question].filter(Boolean).join(" ")||"Witness has nothing to add yet."});
+  }catch(e){WCHAT.push({who:"witness",text:e?.code==="rate_limited"?"Witness is busy. Try again in a minute.":"Witness couldn't answer here."})}
+  $("wsend").disabled=false;drawWitness();
+}
+$("wnext").addEventListener("click",()=>{wIdx++;drawWitness()});
+$("wuse").addEventListener("click",()=>{$("consider").value=WSPARKS[wIdx%WSPARKS.length];onType();$("consider").focus();toast("Put in the reconsider line")});
+$("wsend").addEventListener("click",talk);
+$("wsay").addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key==="Enter"){e.preventDefault();talk()}});
+const toks=s=>(s.toLowerCase().match(/[a-z0-9]{2,}/g)||[]);
+function guess(t){let best=null,sc=0;for(const l of LENS){const L=LK[l[0]];let n=0;for(const w of toks(t))if(L.words.has(w)||L.words.has(w.replace(/s$/,"")))n++;if(n>sc){sc=n;best=l[0]}}return best}
+function onType(){const t=$("spark").value+" "+$("consider").value;$("save").disabled=!$("spark").value.trim();const g=guess(t);if(g!==S.auto){S.auto=g;drawChips()}}
+$("spark").addEventListener("input",onType);$("consider").addEventListener("input",onType);
+document.addEventListener("click",e=>{
+  const k=e.target.closest("[data-kind]");if(k){S.kind=k.dataset.kind;drawChips();return}
+  const l=e.target.closest("[data-lens]");if(l){S.lens=S.lens===l.dataset.lens?null:l.dataset.lens;drawChips();return}
+});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function save(){
+  const text=$("spark").value.trim();if(!text)return;
+  const sp={id:uid(),text:text.slice(0,2000),why:$("consider").value.trim().slice(0,600),src:$("src").value.trim().slice(0,400),kind:S.kind,lens:S.lens||S.auto||"system",at:Date.now()};
+  S.sparks.unshift(sp);S.fresh=sp.id;saveLocal();
+  if(COL){try{await DB.doc("sparks/"+sp.id).set(sp)}catch(e){$("capmsg").textContent="Saved here; cloud save failed"}}
+  $("spark").value="";$("consider").value="";$("src").value="";S.lens=null;S.auto=null;$("save").disabled=true;
+  drawChips();renderAll();
+  const c=$("cap");c.classList.remove("saved");void c.offsetWidth;c.classList.add("saved");
+  toast("Caught · "+LK[sp.lens].name);$("spark").focus();
+}
+$("save").addEventListener("click",save);
+addEventListener("keydown",e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key==="Enter"&&$("spark").value.trim()){e.preventDefault();save()}
+  if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("spark").focus()}
+});
+
+/* ---------- sky: today's sparks as stars ---------- */
+function sky(){const s=$("sky"),w=s.clientWidth,h=s.clientHeight;if(!w)return;
+  const day=S.sparks.filter(x=>Date.now()-x.at<7*864e5).slice(0,40);
+  let g="";day.forEach((x,i)=>{const a=(parseInt(x.id.slice(-4),36)%1000)/1000,b=((i*0.618)%1);const cx=w*(.55+.43*a),cy=h*(.08+.84*b),r=x.id===S.fresh?5:2.6;
+    g+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${LK[x.lens]?.c||"#c9a7ff"}" opacity=".8"/>`;});
+  s.setAttribute("viewBox",`0 0 ${w} ${h}`);s.innerHTML=g;}
+const skyRO=new ResizeObserver(sky);skyRO.observe($("cap"));
+
+/* ---------- launcher ---------- */
+const tile=t=>`<a class="tile" style="--c:${t[3]}" href="${A+t[0]}" target="_blank" rel="noopener" data-tool="${t[0]}"><span class="g">${t[2]}</span><b>${esc(t[1])}</b><small>${esc(t[4])}</small>${uses[t[0]]?`<span class="uses">${uses[t[0]]}×</span>`:""}</a>`;
+function drawTiles(){const all=[...TOOLS,...MORE].map((t,i)=>[t,i]);
+  all.sort((a,b)=>(uses[b[0][0]]||0)-(uses[a[0][0]]||0)||a[1]-b[1]);
+  $("tiles").innerHTML=all.slice(0,8).map(x=>tile(x[0])).join("");$("tiles2").innerHTML=all.slice(8).map(x=>tile(x[0])).join("");}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tool]");if(t){uses[t.dataset.tool]=(uses[t.dataset.tool]||0)+1;try{localStorage.setItem(USE,JSON.stringify(uses))}catch(x){}setTimeout(drawTiles,300)}});
+
+/* ---------- stream ---------- */
+$("flt").innerHTML=`<option value="">All parts</option>`+LENS.map(l=>`<option value="${l[0]}">${l[2]} ${esc(l[1])}</option>`).join("");
+$("q").addEventListener("input",renderList);$("flt").addEventListener("change",renderList);
+const fmt=t=>{const d=new Date(t),dd=Math.floor((mid-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return (dd===0?"Today":dd===1?"Yesterday":d.toLocaleDateString(undefined,{day:"numeric",month:"short"}))+" · "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})};
+function card(x){const L=LK[x.lens]||LK.system,K=KINDS.find(k=>k[0]===x.kind)||KINDS[0],r=S.read[x.id];
+  const src=x.src?(/^https:\/\//.test(x.src)?`<a href="${esc(x.src)}" target="_blank" rel="noopener">source ↗</a>`:esc(x.src)):"";
+  let rd="";if(r==="wait")rd=`<div class="read wait">9S is reading this…</div>`;
+  else if(r&&r.err)rd=`<div class="read"><p class="note">${esc(r.err)}</p></div>`;
+  else if(r)rd=`<div class="read"><p><b>Touches:</b> ${esc(r.aspect)}</p><p><b>Ask yourself:</b> ${esc(r.question)}</p><p><b>Smallest next step:</b> ${esc(r.step)}</p>${r.tool?`<p><a class="btn sm" href="${A+r.tool[0]}" target="_blank" rel="noopener">Open ${esc(r.tool[1])} ↗</a></p>`:""}</div>`;
+  return `<article class="spk${S.fresh===x.id?" fresh":""}" style="--c:${L.c}" data-id="${x.id}"><p>${esc(x.text)}</p>${x.why?`<p class="why">Makes me reconsider ${esc(x.why)}</p>`:""}
+  <div class="meta"><span style="color:var(--cc)">${L.g} ${esc(L.name)}</span><span>${K[2]} ${esc(K[1])}</span><span>${fmt(x.at)}</span>${src?`<span>${src}</span>`:""}</div>
+  <div class="acts">${SAMPLE?`<button class="btn sm" data-read="${x.id}">✦ 9S, what does this touch?</button>`:""}<button class="btn sm" data-copy="${x.id}">Copy for 9S</button>
+  <select class="btn sm" data-mv="${x.id}" aria-label="Move to another part">${LENS.map(l=>`<option value="${l[0]}"${l[0]===x.lens?" selected":""}>${l[2]} ${esc(l[1])}</option>`).join("")}</select>
+  <button class="btn sm" data-del="${x.id}" aria-label="Remove this spark">Remove</button></div>${rd}</article>`;}
+function renderList(){
+  const q=$("q").value.toLowerCase().trim(),f=$("flt").value;
+  const xs=S.sparks.filter(x=>(!f||x.lens===f)&&(!q||(x.text+" "+x.why).toLowerCase().includes(q)));
+  $("stcount").textContent=S.sparks.length?`${S.sparks.length} caught`:"";
+  if(!S.sparks.length){$("list").innerHTML=`<div class="empty">Nothing caught yet. Type above, or tap ● Speak, and the spark lands here, sorted by the part of your process it touches.</div>`;return}
+  if(!xs.length){$("list").innerHTML=`<div class="empty">No sparks match.</div>`;return}
+  const by={};xs.forEach(x=>(by[x.lens]=by[x.lens]||[]).push(x));
+  const order=Object.keys(by).sort((a,b)=>Math.max(...by[b].map(x=>x.at))-Math.max(...by[a].map(x=>x.at)));
+  $("list").innerHTML=order.map(k=>{const L=LK[k]||LK.system;return `<div class="thread" style="--c:${L.c}"><span class="g">${L.g}</span>${esc(L.name)} · ${by[k].length}</div>`+by[k].map(card).join("")}).join("");
+}
+document.addEventListener("click",async e=>{
+  const d=e.target.closest("[data-del]");if(d){const id=d.dataset.del;const x=S.sparks.find(s=>s.id===id);S.sparks=S.sparks.filter(s=>s.id!==id);saveLocal();if(COL)try{await DB.doc("sparks/"+id).delete()}catch(er){}renderAll();undoToast(x);return}
+  const c=e.target.closest("[data-copy]");if(c){const x=S.sparks.find(s=>s.id===c.dataset.copy);const t=`9S, file this spark (${LK[x.lens].name}, ${x.kind}): "${x.text}"${x.why?` It makes me reconsider ${x.why}.`:""}${x.src?` Source: ${x.src}`:""}`;try{await navigator.clipboard.writeText(t);toast("Copied. Paste it into a Claude chat")}catch(er){toast("Copy isn't allowed here")}return}
+  const r=e.target.closest("[data-read]");if(r)readOne(r.dataset.read);
+});
+document.addEventListener("change",async e=>{const m=e.target.closest("[data-mv]");if(!m)return;const x=S.sparks.find(s=>s.id===m.dataset.mv);if(!x)return;x.lens=m.value;S.fresh=x.id;saveLocal();if(COL)try{await DB.doc("sparks/"+x.id).set(x)}catch(er){}renderAll();toast("Moved to "+LK[x.lens].name)});
+
+/* ---------- patterns ---------- */
+function renderBars(){const wk=S.sparks.filter(x=>Date.now()-x.at<7*864e5),n={};wk.forEach(x=>n[x.lens]=(n[x.lens]||0)+1);
+  const mx=Math.max(1,...Object.values(n));
+  $("bars").innerHTML=LENS.map(l=>`<div class="bar" style="--c:${l[3]}"><span><span style="color:var(--cc)">${l[2]}</span> ${esc(l[1].split(" ")[0])}</span><span><i style="width:${(n[l[0]]||0)/mx*100}%"></i></span><span>${n[l[0]]||0}</span></div>`).join("");}
+
+/* ---------- 9S reading (sample) ---------- */
+const CTX="Palace / POP9.Cor is Lotus's practice and system: handmade jewellery (stone setting under scope, wax, resin to caster, fantasy gem cutting), a ~3x6 m shed studio being built, an album, a world/codex (Nine Seals, Semiotic Codex), PalaceKey launch, learning in Lisbon (advanced setting intensive 8 Apr to 28 May 2027), and 9S, the intelligence layer that orders their projects. Never invent dates or facts; say OPEN when unknown.";
+const toolList=[...TOOLS,...MORE].map(t=>t[1]);
+async function readOne(id){const x=S.sparks.find(s=>s.id===id);if(!x||!SAMPLE)return;S.read[id]="wait";renderList();
+  try{const r=await SAMPLE.json(`${CTX}\n\nLotus caught this ${x.kind} under "${LK[x.lens].name}":\n"${x.text}"${x.why?`\nIt makes them reconsider: ${x.why}`:""}\n\nReply as 9S, briefly and specifically. Return JSON only: {"aspect":"which part of their process this touches, one short phrase","question":"one question back that helps them think it through","step":"the smallest concrete next step, one line, no dates","tool":"the single best tool to open next from this list, or empty: ${toolList.join(" | ")}"}`,{modelTier:"fast"});
+    const t=[...TOOLS,...MORE].find(t=>t[1]===r?.tool);
+    S.read[id]={aspect:String(r?.aspect||"OPEN"),question:String(r?.question||""),step:String(r?.step||""),tool:t?[t[0],t[1]]:null};
+  }catch(e){S.read[id]={err:e?.code==="rate_limited"?"9S is busy. Try again in a minute.":"9S couldn't read this here."}}
+  renderList();}
+$("wk").addEventListener("click",async()=>{const wk=S.sparks.filter(x=>Date.now()-x.at<7*864e5);const o=$("wkout");
+  if(!wk.length){o.innerHTML=`<div class="read"><p class="note">No sparks this week yet.</p></div>`;return}
+  o.innerHTML=`<div class="read wait">9S is reading ${wk.length} sparks…</div>`;$("wk").disabled=true;
+  try{const r=await SAMPLE.json(`${CTX}\n\nThese are Lotus's sparks from the last 7 days:\n${wk.map(x=>`- [${LK[x.lens].name}/${x.kind}] ${x.text}${x.why?` (reconsider: ${x.why})`:""}`).join("\n")}\n\nAs 9S, group similar sparks so Lotus doesn't have to. Return JSON only: {"themes":[{"title":"short","sparks":"which sparks, a few words each","so":"what it suggests about their process, one line"}],"oneMove":"the one thing worth doing next"}. At most 4 themes.`,{modelTier:"default"});
+    o.innerHTML=`<div class="read">${(r?.themes||[]).slice(0,4).map(t=>`<p><b>${esc(t.title)}</b> · ${esc(t.sparks)}<br><span class="note">${esc(t.so)}</span></p>`).join("")}${r?.oneMove?`<p style="margin-top:8px"><b>One move:</b> ${esc(r.oneMove)}</p>`:""}</div>`;
+  }catch(e){o.innerHTML=`<div class="read"><p class="note">${e?.code==="rate_limited"?"9S is busy. Try again in a minute.":"9S couldn't read the week here."}</p></div>`}
+  $("wk").disabled=false;});
+
+/* ---------- commands ---------- */
+$("cmds").innerHTML=CMDS.map(([c,d],i)=>`<div class="cmdc"><div><code>${esc(c)}</code><small>${esc(d)}</small></div><button class="btn sm" data-cmd="${i}">Copy</button></div>`).join("");
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-cmd]");if(!b)return;try{await navigator.clipboard.writeText(CMDS[+b.dataset.cmd][0]);toast("Copied · paste it into Claude")}catch(er){toast("Copy isn't allowed here")}});
+
+/* ---------- toast ---------- */
+let tt;function toast(m,act){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2400)}
+function undoToast(x){if(!x)return;const t=$("toast");t.innerHTML="";t.append("Removed. ");const b=document.createElement("button");b.className="btn sm";b.textContent="Undo";b.style.pointerEvents="auto";b.onclick=async()=>{S.sparks.unshift(x);S.sparks.sort((a,c)=>c.at-a.at);saveLocal();if(COL)try{await DB.doc("sparks/"+x.id).set(x)}catch(er){}renderAll();t.classList.remove("on")};t.append(b);t.style.pointerEvents="auto";t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>{t.classList.remove("on");t.style.pointerEvents="none"},5000)}
+
+function renderAll(){renderList();renderBars();sky();drawTiles();setTimeout(()=>{S.fresh=null},1500)}
+function storeNote(){$("store").textContent=COL?"Sparks save to your Palace database, so they follow you across devices and 9S can read them when you ask.":"Sparks are saved in this browser only. Open this page in Claude to keep them across devices.";}
+drawChips();renderAll();storeNote();
+
+/* ---------- capabilities ---------- */
+(async()=>{try{
+  DB=await window.claude?.use?.("db");
+  if(DB){COL=DB.collection("sparks");storeNote();
+    let got=false;const tm=setTimeout(()=>{if(!got)storeNote()},10000);
+    COL.onSnapshot(snap=>{got=true;clearTimeout(tm);if(snap.metadata?.fromCache&&!snap.docs.length)return;
+      const remote=snap.docs.map(d=>d.data());const ids=new Set(remote.map(r=>r.id));
+      const localOnly=S.sparks.filter(s=>!ids.has(s.id));
+      localOnly.forEach(s=>{DB.doc("sparks/"+s.id).set(s).catch(()=>{})});
+      S.sparks=[...remote.map(r=>({...r})),...localOnly].sort((a,b)=>b.at-a.at);saveLocal();renderAll();},()=>{});
+  }}catch(e){}})();
+(async()=>{try{SAMPLE=await window.claude?.use?.("sample");if(SAMPLE){$("wk").hidden=false;renderList()}}catch(e){}})();
+(async()=>{try{DICT=await window.claude?.use?.("dictation");if(!DICT)return;const m=$("mic");m.hidden=false;let base="";
+  DICT.onPartial(({text})=>{$("spark").value=base+text;onType()});
+  DICT.onFinal(({text})=>{base=base+text+" ";$("spark").value=base;onType()});
+  DICT.onState(({state})=>{const on=state==="listening";m.setAttribute("aria-pressed",on);m.textContent=on?"■ Stop":"● Speak"});
+  m.addEventListener("click",()=>{if(m.getAttribute("aria-pressed")==="true"){DICT.stop().catch(()=>{});return}base=$("spark").value?$("spark").value.replace(/\s*$/," "):"";DICT.start().catch(e=>{if(e?.code==="not_granted"||e?.message==="not_granted"){m.hidden=true;toast("Voice is off. Typing still works")}})});
+}catch(e){}})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#spark,#consider,#src,#q').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
